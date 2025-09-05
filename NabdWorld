@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مجمع الأخبار</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .news-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .loader {
+            border: 4px solid #f3f3f3; /* light grey */
+            border-radius: 50%;
+            border-top: 4px solid #0d9488; /* teal-600 */
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-teal-600">نبض العالم</h1>
+            <p class="text-gray-500 hidden md:block">أخبار العالم بين يديك من مصادر متنوعة</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-lg shadow-sm mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <h3 class="col-span-full md:col-span-1 text-lg font-bold text-gray-700 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM14 10a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1v-2zM3 16a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" />
+                    </svg>
+                    تصفية الأخبار
+                </h3>
+                <div>
+                    <label for="source-filter" class="block text-sm font-medium text-gray-600 mb-1">المصدر</label>
+                    <select id="source-filter" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                        <option value="all">كل المصادر</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="country-filter" class="block text-sm font-medium text-gray-600 mb-1">البلد</label>
+                    <select id="country-filter" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                        <option value="eg">مصر</option>
+                        <option value="sa">السعودية</option>
+                        <option value="ae">الإمارات</option>
+                        <option value="us">الولايات المتحدة</option>
+                        <option value="gb">بريطانيا</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="category-filter" class="block text-sm font-medium text-gray-600 mb-1">التصنيف</label>
+                    <select id="category-filter" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                        <option value="general">أخبار عامة</option>
+                        <option value="world">عالمية</option>
+                        <option value="business">اقتصاد</option>
+                        <option value="technology">تكنولوجيا</option>
+                        <option value="sports">رياضة</option>
+                        <option value="health">صحة</option>
+                        <option value="science">علوم</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Grid -->
+        <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- JS will insert a loader here initially -->
+        </div>
+        <div id="no-results" class="text-center text-gray-500 text-xl mt-10 hidden">
+            <p>لا توجد أخبار تطابق معايير البحث.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12 py-6 border-t">
+        <div class="container mx-auto px-4 text-center text-gray-500">
+            <p>&copy; 2025 مجمع الأخبار. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Configuration ---
+        // !!! هام: استبدل "YOUR_GNEWS_API_KEY" بمفتاح API الخاص بك من موقع gnews.io
+        const apiKey = "2d36e3d3b61fc2dd73e54c34fc22d635";
+
+        // --- DOM Elements ---
+        const newsGrid = document.getElementById('news-grid');
+        const sourceFilter = document.getElementById('source-filter');
+        const countryFilter = document.getElementById('country-filter');
+        const categoryFilter = document.getElementById('category-filter');
+        const noResultsDiv = document.getElementById('no-results');
+
+        let allArticles = []; // Cache for articles from the last API fetch
+        let allSources = new Set(); // To dynamically populate the source filter
+
+        // --- Functions ---
+
+        /**
+         * Shows a loading indicator in the news grid.
+         */
+        function showLoader() {
+            newsGrid.innerHTML = `<div class="loader col-span-full"></div>`;
+            noResultsDiv.classList.add('hidden');
+        }
+
+        /**
+         * Shows an error message in the news grid.
+         * @param {string} message - The error message to display.
+         */
+        function showError(message) {
+            newsGrid.innerHTML = `<div class="col-span-full text-center text-red-500 p-8 bg-red-50 rounded-lg">
+                <h3 class="font-bold text-lg">حدث خطأ</h3>
+                <p>${message}</p>
+            </div>`;
+        }
+        
+        /**
+         * Populates the source filter dropdown with unique sources.
+         */
+        function populateSourceFilter() {
+            // Keep the "all" option
+            sourceFilter.innerHTML = '<option value="all">كل المصادر</option>';
+            allSources.forEach(source => {
+                const option = document.createElement('option');
+                option.value = source;
+                option.textContent = source;
+                sourceFilter.appendChild(option);
+            });
+        }
+
+        /**
+         * Fetches news from the GNews API based on selected category and country.
+         */
+        async function fetchNews() {
+            showLoader();
+
+            if (apiKey === "YOUR_GNEWS_API_KEY") {
+                showError("يرجى إضافة مفتاح API الخاص بك في ملف HTML (المتغير apiKey). يمكنك الحصول على مفتاح مجاني من gnews.io.");
+                return;
+            }
+
+            const category = categoryFilter.value;
+            const country = countryFilter.value;
+            const apiUrl = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=ar&country=${country}&max=30&apikey=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.errors[0] || `HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                // Reset sources and cache
+                allSources.clear();
+                sourceFilter.value = 'all';
+
+                // Map API data to a consistent format
+                allArticles = data.articles.map(article => {
+                    allSources.add(article.source.name); // Add source to the set
+                    return {
+                        title: article.title,
+                        snippet: article.description,
+                        source: article.source.name,
+                        link: article.url,
+                        imageUrl: article.image || 'https://placehold.co/600x400/9ca3af/FFFFFF?text=لا+توجد+صورة', // Fallback image
+                    };
+                });
+
+                populateSourceFilter();
+                renderNews(allArticles);
+
+            } catch (error) {
+                console.error("Fetch error:", error);
+                showError("لم نتمكن من جلب الأخبار. قد يكون مفتاح API غير صحيح أو أن هناك مشكلة في الشبكة.");
+            }
+        }
+
+        /**
+         * Renders news articles to the DOM.
+         * @param {Array} articles - The array of news articles to render.
+         */
+        function renderNews(articles) {
+            newsGrid.innerHTML = '';
+            
+            if (articles.length === 0) {
+                noResultsDiv.classList.remove('hidden');
+            } else {
+                noResultsDiv.classList.add('hidden');
+            }
+
+            articles.forEach(article => {
+                const card = document.createElement('div');
+                card.className = 'news-card bg-white rounded-lg shadow-sm overflow-hidden flex flex-col';
+                
+                // Simple hashing for source color for dynamic sources
+                const sourceHash = article.source.split('').reduce((acc, char) => char.charCodeAt(0) + ((acc << 5) - acc), 0);
+                const colors = ['bg-teal-600', 'bg-red-600', 'bg-blue-600', 'bg-orange-500', 'bg-indigo-600', 'bg-pink-600'];
+                const sourceColor = colors[Math.abs(sourceHash) % colors.length];
+
+                card.innerHTML = `
+                    <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="block">
+                        <img src="${article.imageUrl}" alt="صورة الخبر" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/600x400/9ca3af/FFFFFF?text=خطأ+في+الصورة';">
+                    </a>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <div class="mb-2">
+                            <span class="${sourceColor} text-white text-xs font-bold px-2 py-1 rounded">${article.source}</span>
+                        </div>
+                        <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="hover:text-teal-600">
+                           <h2 class="text-lg font-bold mb-2">${article.title}</h2>
+                        </a>
+                        <p class="text-gray-600 text-sm flex-grow">${article.snippet || 'لا يوجد وصف متاح.'}</p>
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                             <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="text-teal-600 hover:text-teal-800 font-semibold text-sm">اقرأ المزيد &rarr;</a>
+                        </div>
+                    </div>
+                `;
+                newsGrid.appendChild(card);
+            });
+        }
+        
+        /**
+         * Filters the currently displayed articles by source (client-side).
+         */
+        function filterNewsBySource() {
+            const sourceValue = sourceFilter.value;
+            
+            if (sourceValue === 'all') {
+                renderNews(allArticles);
+                return;
+            }
+
+            const filteredArticles = allArticles.filter(article => article.source === sourceValue);
+            renderNews(filteredArticles);
+        }
+
+        // --- Event Listeners ---
+        // Refetch news when category or country changes
+        categoryFilter.addEventListener('change', fetchNews);
+        countryFilter.addEventListener('change', fetchNews);
+        // Filter existing news when source changes
+        sourceFilter.addEventListener('change', filterNewsBySource);
+        
+        // --- Initial Render ---
+        // Fetch news when the page loads
+        document.addEventListener('DOMContentLoaded', fetchNews);
+
+    </script>
+</body>
+</html>
+
+
